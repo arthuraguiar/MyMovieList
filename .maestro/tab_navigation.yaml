@@ -1,0 +1,26 @@
+appId: "${maestro.platform == 'ios' ? 'br.com.mymovieslist.iosApp' : 'br.com.mymovieslist'}"
+---
+- launchApp:
+    clearState: true
+# A tap sent while the app is still loading is lost.
+- extendedWaitUntil:
+    visible: "Popular"
+    timeout: 60000
+- tapOn:
+    text: "Search"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Under construction"
+    timeout: 60000
+- tapOn:
+    text: "Home"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Popular"
+    timeout: 60000
+- tapOn:
+    text: "Favorite"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Under construction"
+    timeout: 60000
