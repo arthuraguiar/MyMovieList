@@ -1,0 +1,78 @@
+name: Mobile E2E
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - master
+      - develop
+
+permissions:
+  contents: read
+
+# Hoverfly answers every TMDB call (e2e/mocks/hoverfly-simulation.json), so the builds
+# use the placeholder key from secrets.defaults.properties. The real API rejects that key,
+# so the flows fail if a request ever bypasses the mocks.
+jobs:
+  build_android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set Up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build Android App
+        run: ./gradlew :app:assembleDebug
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  build_ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set Up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build iOS App
+        run: |
+          xcodebuild build \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO
+          mkdir ios-artifact
+          cp -R "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/iosApp.app" ios-artifact/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ios-simulator-app
+          path: ios-artifact
+          if-no-files-found: error
+
+  e2e:
+    needs: [build_android, build_ios]
+    permissions:
+      checks: write
+      contents: read
+    uses: barcellosdeaguiar00-gif/mobile-test-automator/.github/workflows/mobile-e2e.yml@0672cca4669b7ccf346b228004c5f8b3bc432cb1 # v0.2.0
+    with:
+      flow-path: .maestro
+      simulation-path: e2e/mocks/hoverfly-simulation.json
+      android-apk-artifact: android-debug-apk
+      android-apk-path: app-debug.apk
+      ios-app-artifact: ios-simulator-app
+      ios-app-path: iosApp.app
+      trust-hoverfly-ca: true

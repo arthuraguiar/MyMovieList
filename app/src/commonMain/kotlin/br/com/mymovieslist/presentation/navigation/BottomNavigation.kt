@@ -33,7 +33,7 @@ fun RowScope.NavigationItem(item: BottomNavItem, navController: NavController) {
         icon = {
             Icon(
                 imageVector = item.icon,
-                contentDescription = null
+                contentDescription = item.title
             )
         }
     )

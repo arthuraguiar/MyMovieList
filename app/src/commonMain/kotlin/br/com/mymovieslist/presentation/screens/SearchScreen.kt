@@ -36,7 +36,9 @@ fun SearchScreen() {
 private fun UnderConstructionMessage() {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Image(
-            painterResource(Res.drawable.error_drawable),
+            // Leaves room for the text on short screens.
+            modifier = Modifier.weight(1f, fill = false),
+            painter = painterResource(Res.drawable.error_drawable),
             contentDescription = "",
             contentScale = ContentScale.Crop
         )
