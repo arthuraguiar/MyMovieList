@@ -2,7 +2,7 @@
 
 compileSdk = "37"
 kotlinSerialization = "2.5.0"
-minSdk = "23"
+minSdk = "24"
 targetSdk = "36"
 
 kotlin = "2.5.0"

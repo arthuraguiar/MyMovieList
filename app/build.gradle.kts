@@ -4,12 +4,14 @@ plugins {
 }
 
 android {
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.compileSdk.get().toInt()) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
 
         applicationId = "br.com.mymovieslist"
-        minSdk = 23
+        minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
