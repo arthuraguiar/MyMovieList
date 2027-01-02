@@ -19,6 +19,7 @@ appId: "${maestro.platform == 'ios' ? 'br.com.mymovieslist.iosApp' : 'br.com.mym
       visible: "Open|Abrir"
     commands:
       - tapOn: "Open|Abrir"
+# A simulator that has just booted on a GitHub runner took 96 s to hand the link to the app.
 - extendedWaitUntil:
     visible: "Popular"
-    timeout: 60000
+    timeout: 180000
