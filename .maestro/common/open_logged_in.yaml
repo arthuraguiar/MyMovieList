@@ -1,10 +1,15 @@
 appId: "${maestro.platform == 'ios' ? 'br.com.mymovieslist.iosApp' : 'br.com.mymovieslist'}"
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: "Log in"
-    timeout: 60000
+# Clearing the data of a running app makes Android remove its task. If that removal is slow,
+# Android also kills the app that was just launched and the screen stays blank.
+- retry:
+    maxRetries: 1
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: "Log in"
+          timeout: 60000
 # mobile-test-automator logs in before the run and passes the token.
 - openLink: "mymovies://session?token=${PREFLIGHT_TOKEN}"
 # iOS asks before it opens the app, in the language of the device.
