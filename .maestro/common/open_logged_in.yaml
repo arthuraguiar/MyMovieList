@@ -12,13 +12,20 @@ appId: "${maestro.platform == 'ios' ? 'br.com.mymovieslist.iosApp' : 'br.com.mym
           timeout: 60000
 # mobile-test-automator logs in before the run and passes the token.
 - openLink: "mymovies://session?token=${PREFLIGHT_TOKEN}"
-# iOS asks before it opens the app, in the language of the device.
+# iOS asks once before it opens the app, in the language of the device. On a slow GitHub runner
+# the question took more than 3 minutes to appear, and it covers every later screen.
 - runFlow:
     when:
       platform: iOS
-      visible: "Open|Abrir"
     commands:
-      - tapOn: "Open|Abrir"
+      - extendedWaitUntil:
+          visible: "Open|Abrir|Popular"
+          timeout: 300000
+      - runFlow:
+          when:
+            visible: "Open|Abrir"
+          commands:
+            - tapOn: "Open|Abrir"
 # A simulator that has just booted on a GitHub runner took 96 s to hand the link to the app.
 - extendedWaitUntil:
     visible: "Popular"
