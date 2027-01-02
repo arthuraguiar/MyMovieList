@@ -1,0 +1,39 @@
+appId: "${maestro.platform == 'ios' ? 'br.com.mymovieslist.iosApp' : 'br.com.mymovieslist'}"
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Email"
+    timeout: 60000
+- tapOn: "Email"
+- inputText: ${MAESTRO_E2E_EMAIL}
+- tapOn: "Password"
+- inputText: "wrong-password"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Wrong email or password"
+    timeout: 60000
+# The field keeps the focus. Another tap would move the cursor into the text.
+- eraseText
+- inputText: ${MAESTRO_E2E_PASSWORD}
+- pressKey: Enter
+# Devices with Google services offer to save the password.
+- runFlow:
+    when:
+      platform: Android
+      visible: ".*Google.*"
+    commands:
+      - back
+- extendedWaitUntil:
+    visible: "Popular"
+    timeout: 60000
+# The session survives a restart.
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Popular"
+    timeout: 60000
+- tapOn: "Log out"
+- extendedWaitUntil:
+    visible: "Log in"
+    timeout: 60000

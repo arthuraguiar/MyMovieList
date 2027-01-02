@@ -1,0 +1,19 @@
+appId: "${maestro.platform == 'ios' ? 'br.com.mymovieslist.iosApp' : 'br.com.mymovieslist'}"
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Log in"
+    timeout: 60000
+# mobile-test-automator logs in before the run and passes the token.
+- openLink: "mymovies://session?token=${PREFLIGHT_TOKEN}"
+# iOS asks before it opens the app, in the language of the device.
+- runFlow:
+    when:
+      platform: iOS
+      visible: "Open|Abrir"
+    commands:
+      - tapOn: "Open|Abrir"
+- extendedWaitUntil:
+    visible: "Popular"
+    timeout: 60000

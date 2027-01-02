@@ -1,11 +1,6 @@
 appId: "${maestro.platform == 'ios' ? 'br.com.mymovieslist.iosApp' : 'br.com.mymovieslist'}"
 ---
-- launchApp:
-    clearState: true
-# A tap sent while the app is still loading is lost.
-- extendedWaitUntil:
-    visible: "Popular"
-    timeout: 60000
+- runFlow: common/open_logged_in.yaml
 - tapOn:
     text: "Search"
     retryTapIfNoChange: true

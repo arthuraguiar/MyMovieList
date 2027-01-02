@@ -1,8 +1,10 @@
 import java.util.Properties
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
@@ -70,6 +72,11 @@ abstract class GenerateSecretsTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val secretsFiles: ConfigurableFileCollection
 
+    // Already holds the Firebase key, which is the same for every platform of the project.
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val googleServicesFile: RegularFileProperty
+
     @get:Input
     abstract val packageName: Property<String>
 
@@ -82,6 +89,10 @@ abstract class GenerateSecretsTask : DefaultTask() {
         secretsFiles.files.filter { it.exists() }.forEach { file ->
             file.inputStream().use { properties.load(it) }
         }
+        val firebaseApiKey = Regex("\"current_key\":\\s*\"([^\"]+)\"")
+            .find(googleServicesFile.get().asFile.readText())
+            ?.groupValues?.get(1)
+            ?: error("No current_key in ${googleServicesFile.get().asFile}")
         val packageDir = outputDir.get().dir(packageName.get().replace(".", "/")).asFile
         packageDir.mkdirs()
         // Values in the properties files already include their own quotes, matching the
@@ -91,6 +102,7 @@ abstract class GenerateSecretsTask : DefaultTask() {
                 "internal object Secrets {\n" +
                 "    const val API_KEY = ${properties.getProperty("API_KEY")}\n" +
                 "    const val API_URL = ${properties.getProperty("API_URL")}\n" +
+                "    const val FIREBASE_API_KEY = \"$firebaseApiKey\"\n" +
                 "}\n"
         )
     }
@@ -102,6 +114,7 @@ val generateSecrets = tasks.register<GenerateSecretsTask>("generateSecrets") {
         rootProject.file("local.properties"),
         rootProject.file("secrets.properties"),
     )
+    googleServicesFile.set(rootProject.file("app/google-services.json"))
     packageName.set("br.com.mymovieslist.dataremote")
     outputDir.set(layout.buildDirectory.dir("generated/source/secrets/commonMain/kotlin"))
 }

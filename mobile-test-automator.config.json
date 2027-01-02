@@ -1,0 +1,14 @@
+{
+  "preflight": {
+    "login": {
+      "mode": "api",
+      "endpoint": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}",
+      "body": {
+        "email": "${MAESTRO_E2E_EMAIL}",
+        "password": "${MAESTRO_E2E_PASSWORD}",
+        "returnSecureToken": true
+      },
+      "tokenPath": "refreshToken"
+    }
+  }
+}
