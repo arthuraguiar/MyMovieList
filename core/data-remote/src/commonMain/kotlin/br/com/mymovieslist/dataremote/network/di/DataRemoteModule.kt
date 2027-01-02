@@ -1,5 +1,7 @@
 package br.com.mymovieslist.dataremote.network.di
 
+import br.com.mymovieslist.dataremote.network.datasource.AuthDataSource
+import br.com.mymovieslist.dataremote.network.datasource.AuthDataSourceImpl
 import br.com.mymovieslist.dataremote.network.datasource.MoviesDataSource
 import br.com.mymovieslist.dataremote.network.datasource.MoviesDataSourceImpl
 import org.koin.core.module.dsl.bind
@@ -10,4 +12,5 @@ val dataRemoteModule = module {
     singleOf(::MoviesDataSourceImpl) {
         bind<MoviesDataSource>()
     }
+    single<AuthDataSource> { AuthDataSourceImpl(get(authClientQualifier)) }
 }
