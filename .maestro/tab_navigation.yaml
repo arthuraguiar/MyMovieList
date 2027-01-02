@@ -1,0 +1,21 @@
+appId: "${maestro.platform == 'ios' ? 'br.com.mymovieslist.iosApp' : 'br.com.mymovieslist'}"
+---
+- runFlow: common/open_logged_in.yaml
+- tapOn:
+    text: "Search"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Under construction"
+    timeout: 60000
+- tapOn:
+    text: "Home"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Popular"
+    timeout: 60000
+- tapOn:
+    text: "Favorite"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Under construction"
+    timeout: 60000

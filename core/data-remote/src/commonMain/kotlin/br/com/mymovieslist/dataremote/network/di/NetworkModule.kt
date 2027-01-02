@@ -11,6 +11,7 @@ import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 // defaultRequest { url { parameters.append(...) } } doesn't survive requests that set their own
@@ -24,6 +25,8 @@ internal val ApiKeyPlugin = createClientPlugin("ApiKeyPlugin") {
     }
 }
 
+internal val authClientQualifier = named("AuthClient")
+
 val networkModule = module {
     single {
         HttpClient {
@@ -34,6 +37,16 @@ val networkModule = module {
                 level = LogLevel.BODY
             }
             install(ApiKeyPlugin)
+        }
+    }
+    // No Logging, because these calls carry the password and the session token. No ApiKeyPlugin,
+    // because the TMDB key is not for Firebase.
+    single(authClientQualifier) {
+        HttpClient {
+            expectSuccess = true
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
         }
     }
     single {

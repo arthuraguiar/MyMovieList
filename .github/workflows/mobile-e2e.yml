@@ -1,0 +1,101 @@
+name: Mobile E2E
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - master
+      - develop
+
+permissions:
+  contents: read
+
+# Hoverfly answers every TMDB call (e2e/mocks/hoverfly-simulation.json), so the builds
+# use the placeholder key from secrets.defaults.properties. The real API rejects that key,
+# so the flows fail if a request ever bypasses the mocks.
+jobs:
+  build_android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set Up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build Android App
+        run: ./gradlew :app:assembleDebug
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  build_ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set Up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build iOS App
+        run: |
+          xcodebuild build \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO
+          mkdir ios-artifact
+          cp -R "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/iosApp.app" ios-artifact/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ios-simulator-app
+          path: ios-artifact
+          if-no-files-found: error
+
+  # One call per platform: GitHub often has no arm64 macOS runner, and that must not stop Android.
+  # GitHub gives no secrets to pull requests from forks, and the flows need the test account.
+  e2e_android:
+    if: ${{ !github.event.pull_request.head.repo.fork }}
+    needs: build_android
+    permissions:
+      checks: write
+      contents: read
+    uses: arthuraguiar/mobile-test-automator/.github/workflows/mobile-e2e.yml@0db09ef4fb13b3a5cb944b2e9f3430b1baf031d4 # v0.2.1
+    with:
+      flow-path: .maestro
+      config-path: mobile-test-automator.config.json
+      simulation-path: e2e/mocks/hoverfly-simulation.json
+      android-apk-artifact: android-debug-apk
+      android-apk-path: app-debug.apk
+      run-ios: false
+      trust-hoverfly-ca: true
+    secrets:
+      e2e-env: ${{ secrets.E2E_ENV }}
+
+  e2e_ios:
+    if: ${{ !github.event.pull_request.head.repo.fork }}
+    needs: build_ios
+    permissions:
+      checks: write
+      contents: read
+    uses: arthuraguiar/mobile-test-automator/.github/workflows/mobile-e2e.yml@0db09ef4fb13b3a5cb944b2e9f3430b1baf031d4 # v0.2.1
+    with:
+      flow-path: .maestro
+      config-path: mobile-test-automator.config.json
+      simulation-path: e2e/mocks/hoverfly-simulation.json
+      ios-app-artifact: ios-simulator-app
+      ios-app-path: iosApp.app
+      run-android: false
+      trust-hoverfly-ca: true
+    secrets:
+      e2e-env: ${{ secrets.E2E_ENV }}

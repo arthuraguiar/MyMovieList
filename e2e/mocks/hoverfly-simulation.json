@@ -1,0 +1,76 @@
+{
+  "data": {
+    "pairs": [
+      {
+        "request": {
+          "destination": [
+            {
+              "matcher": "exact",
+              "value": "api.themoviedb.org"
+            }
+          ],
+          "path": [
+            {
+              "matcher": "exact",
+              "value": "/3/movie/popular"
+            }
+          ],
+          "method": [
+            {
+              "matcher": "exact",
+              "value": "GET"
+            }
+          ]
+        },
+        "response": {
+          "status": 200,
+          "body": "{\"page\":1,\"results\":[{\"title\":\"Mocked Movie One\",\"release_date\":\"2026-01-01\",\"original_language\":\"en\",\"poster_path\":\"/mock-poster-1.png\"},{\"title\":\"Mocked Movie Two\",\"release_date\":\"2026-01-02\",\"original_language\":\"en\",\"poster_path\":\"/mock-poster-2.png\"},{\"title\":\"Mocked Movie Three\",\"release_date\":\"2026-01-03\",\"original_language\":\"en\",\"poster_path\":\"/mock-poster-3.png\"},{\"title\":\"Mocked Movie Four\",\"release_date\":\"2026-01-04\",\"original_language\":\"en\",\"poster_path\":\"/mock-poster-4.png\"}],\"total_pages\":1,\"total_results\":4}",
+          "encodedBody": false,
+          "headers": {
+            "Content-Type": [
+              "application/json;charset=utf-8"
+            ]
+          }
+        }
+      },
+      {
+        "request": {
+          "destination": [
+            {
+              "matcher": "exact",
+              "value": "image.tmdb.org"
+            }
+          ],
+          "path": [
+            {
+              "matcher": "glob",
+              "value": "/t/p/original/*"
+            }
+          ],
+          "method": [
+            {
+              "matcher": "exact",
+              "value": "GET"
+            }
+          ]
+        },
+        "response": {
+          "status": 200,
+          "body": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAEElEQVR42mNQM7IAIgYUCgAjGQNhdLlzpQAAAABJRU5ErkJggg==",
+          "encodedBody": true,
+          "headers": {
+            "Content-Type": [
+              "image/png"
+            ]
+          }
+        }
+      }
+    ],
+    "globalActions": {
+      "delays": []
+    }
+  },
+  "meta": {
+    "schemaVersion": "v5"
+  }
+}

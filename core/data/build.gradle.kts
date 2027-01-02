@@ -17,6 +17,10 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.koin.core)
         }
+        androidMain.dependencies {
+            implementation(libs.koin.android)
+            implementation(libs.androidx.ktx)
+        }
         getByName("androidHostTest").dependencies {
             implementation(libs.junit)
             implementation(libs.mockk)

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Lets the end-to-end tests start with a session: mymovies://session?token=... -->
+        <activity android:name="br.com.mymovieslist.presentation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="session"
+                    android:scheme="mymovies" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

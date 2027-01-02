@@ -1,0 +1,3 @@
+appId: "${maestro.platform == 'ios' ? 'br.com.mymovieslist.iosApp' : 'br.com.mymovieslist'}"
+---
+- runFlow: common/open_logged_in.yaml
