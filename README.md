@@ -14,7 +14,7 @@ Clone or download the project
 The app asks for an email and a password from Firebase Authentication, through its REST API, so Android and iOS share the code. It has no sign-up: create users in the Firebase console, under Authentication > Users.
 
 # End-to-end tests
-Every PR to `master` or `develop` runs the [Maestro](https://maestro.dev) flows in `.maestro/` on an Android emulator and an iOS Simulator (`.github/workflows/mobile-e2e.yml`), through [mobile-test-automator](https://github.com/barcellosdeaguiar00-gif/mobile-test-automator). PRs from forks skip them, because GitHub gives those no secrets.
+Every PR to `master` or `develop` runs the [Maestro](https://maestro.dev) flows in `.maestro/` on an Android emulator and an iOS Simulator (`.github/workflows/mobile-e2e.yml`), through [mobile-test-automator](https://github.com/arthuraguiar/mobile-test-automator). PRs from forks skip them, because GitHub gives those no secrets.
 
 - **Movies**: Hoverfly answers the TMDB calls from `e2e/mocks/hoverfly-simulation.json`, so the run needs no TMDB key. When the app calls a new route, add it to that file.
 - **Login**: `login.yaml` logs in through the screen. The other flows start logged in: mobile-test-automator logs in before the run (`mobile-test-automator.config.json`), and the flow opens `mymovies://session?token=...`. Only debug builds accept that link.
