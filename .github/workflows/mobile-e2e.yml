@@ -62,10 +62,11 @@ jobs:
           path: ios-artifact
           if-no-files-found: error
 
+  # One call per platform: GitHub often has no arm64 macOS runner, and that must not stop Android.
   # GitHub gives no secrets to pull requests from forks, and the flows need the test account.
-  e2e:
+  e2e_android:
     if: ${{ !github.event.pull_request.head.repo.fork }}
-    needs: [build_android, build_ios]
+    needs: build_android
     permissions:
       checks: write
       contents: read
@@ -76,8 +77,25 @@ jobs:
       simulation-path: e2e/mocks/hoverfly-simulation.json
       android-apk-artifact: android-debug-apk
       android-apk-path: app-debug.apk
+      run-ios: false
+      trust-hoverfly-ca: true
+    secrets:
+      e2e-env: ${{ secrets.E2E_ENV }}
+
+  e2e_ios:
+    if: ${{ !github.event.pull_request.head.repo.fork }}
+    needs: build_ios
+    permissions:
+      checks: write
+      contents: read
+    uses: barcellosdeaguiar00-gif/mobile-test-automator/.github/workflows/mobile-e2e.yml@0672cca4669b7ccf346b228004c5f8b3bc432cb1 # v0.2.0
+    with:
+      flow-path: .maestro
+      config-path: mobile-test-automator.config.json
+      simulation-path: e2e/mocks/hoverfly-simulation.json
       ios-app-artifact: ios-simulator-app
       ios-app-path: iosApp.app
+      run-android: false
       trust-hoverfly-ca: true
     secrets:
       e2e-env: ${{ secrets.E2E_ENV }}
